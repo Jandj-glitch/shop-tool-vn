@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Công cụ cho shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef3f1; --ink:#12211d; --muted:#5c6f69;
+    --line:#dce5e1; --brand:#0c6b58; --brand-ink:#ffffff; --accent:#ff5a3c; --accent-soft:#ffe9e3;
+    --amber:#f5a300; --good:#0c7a4d; --bad:#c93a22; --input:#ffffff; --shadow:0 18px 40px rgba(18,33,29,.08);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1513; --surface:#16211e; --surface2:#1c2a26; --ink:#eef5f2; --muted:#9db3ab;
+      --line:#2a3a35; --brand:#2fbf9b; --brand-ink:#06231b; --accent:#ff7a5c; --accent-soft:#3a241e;
+      --amber:#ffb52e; --good:#3fd08f; --bad:#ff8a70; --input:#101a17; --shadow:0 18px 40px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+
+  /* ---------- intro ---------- */
+  .intro{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;margin:6px 2px 18px}
+  .intro h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.12;font-weight:900;letter-spacing:-.02em;max-width:560px}
+  .intro h1 .hl{color:var(--accent)}
+  .intro p{margin:0;color:var(--muted);font-size:15px;line-height:1.55;max-width:420px}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+    padding:10px 0 12px;
+  }
+  .tab{
+    min-height:52px;border:1px solid var(--line);background:var(--surface);border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;
+    font-weight:700;font-size:14px;color:var(--muted);transition:all .15s;
+  }
+  .tab svg{width:20px;height:20px;flex:none}
+  .tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow)}
+  .tab:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--amber) 65%,transparent);outline-offset:1px}
+
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.panel.active{animation:none}html{scroll-behavior:auto}}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:6px}
+  @media(min-width:880px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}
+    .sticky{position:sticky;top:92px}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .card .sub{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.55}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field.full{grid-column:1/-1}
+  label{font-size:13px;font-weight:600;color:var(--muted)}
+  .inwrap{position:relative}
+  input[type="text"],input[type="number"],select,textarea{
+    width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--input);
+    padding:10px 12px;font-size:15px;font-weight:600;
+  }
+  textarea{min-height:74px;resize:vertical;line-height:1.5;font-weight:500}
+  .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:600;pointer-events:none}
+  .inwrap input{padding-right:44px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.45}
+
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface2);border-radius:12px;padding:5px}
+  .seg button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:13.5px;color:var(--muted);padding:6px 4px}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.10)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;color:var(--muted)}
+  .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+  .btn{
+    min-height:48px;border:0;border-radius:13px;padding:12px 18px;font-weight:800;font-size:15px;
+    background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn.accent{background:var(--accent);color:#fff}
+  .btn.ghost{background:var(--surface2);color:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btnrow .btn{flex:1 1 160px}
+
+  /* ---------- results ---------- */
+  .bigprice{background:var(--brand);color:var(--brand-ink);border-radius:16px;padding:18px;margin-bottom:14px}
+  .bigprice .cap{font-size:13px;font-weight:700;opacity:.85}
+  .bigprice .val{font-size:clamp(30px,6vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
+  .bigprice .note{font-size:13.5px;opacity:.9;line-height:1.5}
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted)}
+  .row .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row.total{font-size:16px}
+  .row.total .k{color:var(--ink);font-weight:800}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  .warn{display:none;background:var(--accent-soft);color:var(--bad);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600;line-height:1.5;margin-top:12px}
+  .warn.show{display:block}
+
+  /* caption cards */
+  .capcard{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--surface)}
+  .capcard .tag{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+  .capcard pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14.5px;line-height:1.65}
+  .capcard .btn{margin-top:12px;min-height:42px;padding:9px 16px;font-size:14px}
+
+  /* banner */
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{width:46px;height:46px;border-radius:14px;border:3px solid transparent;padding:0}
+  .sw[aria-pressed="true"]{border-color:var(--ink)}
+  .preview{display:flex;justify-content:center;background:var(--surface2);border:1px dashed var(--line);border-radius:16px;padding:16px}
+  canvas#banner{max-width:100%;height:auto;border-radius:10px;box-shadow:var(--shadow)}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;
+    padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
+  @media(max-width:560px){
+    .tab{flex-direction:column;gap:3px;font-size:12px;min-height:58px}
+    .fields{grid-template-columns:1fr 1fr}
+    .card{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="intro">
+    <h1>Bán hàng gọn hơn,<br><span class="hl">tính toán nhanh hơn.</span></h1>
+    <p>Bốn công cụ dùng ngay cho shop: tính giá bán có lãi, viết caption chốt đơn, làm banner sale và tính voucher cho khách. Số liệu mẫu đang điền sẵn — sửa lại theo shop của bạn.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Chọn công cụ">
+    <button class="tab" role="tab" id="tab-price" aria-controls="panel-price" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 2.9 10 7.2 0 2.2-2.2 3.8-5 3.8-2.6 0-4.5-1-5.3-2.4"/></svg>
+      Tính giá
+    </button>
+    <button class="tab" role="tab" id="tab-caption" aria-controls="panel-caption" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      Caption
+    </button>
+    <button class="tab" role="tab" id="tab-banner" aria-controls="panel-banner" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+      Banner sale
+    </button>
+    <button class="tab" role="tab" id="tab-voucher" aria-controls="panel-voucher" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2m0 4v2m0 4v2"/></svg>
+      Voucher
+    </button>
+  </div>
+
+  <!-- ============ 1. TÍNH GIÁ ============ -->
+  <section class="panel active" id="panel-price" role="tabpanel" aria-labelledby="tab-price">
+    <div class="grid">
+      <div class="card">
+        <h2>Giá bán bao nhiêu thì có lãi?</h2>
+        <p class="sub">Điền chi phí và mức lãi mong muốn, công cụ tính ngược ra giá nên niêm yết — đã trừ phí sàn, phí thanh toán, trợ ship và voucher shop chịu.</p>
+        <div class="fields">
+          <div class="field"><label for="p-cost">Giá vốn 1 sản phẩm</label>
+            <div class="inwrap"><input id="p-cost" type="number" inputmode="numeric" value="85000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="p-other">Đóng gói + chi phí khác</label>
+            <div class="inwrap"><input id="p-other" type="number" inputmode="numeric" value="5000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="p-fee">Phí sàn (hoa hồng)</label>
+            <div class="inwrap"><input id="p-fee" type="number" inputmode="decimal" value="9" min="0" step="0.1"><span class="unit">%</span></div></div>
+          <div class="field"><label for="p-pay">Phí thanh toán</label>
+            <div class="inwrap"><input id="p-pay" type="number" inputmode="decimal" value="4" min="0" step="0.1"><span class="unit">%</span></div></div>
+          <div class="field"><label for="p-ship">Trợ ship shop chịu / đơn</label>
+            <div class="inwrap"><input id="p-ship" type="number" inputmode="numeric" value="10000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="p-voucher">Voucher shop chịu / đơn</label>
+            <div class="inwrap"><input id="p-voucher" type="number" inputmode="numeric" value="0" min="0"><span class="unit">₫</span></div></div>
+          <div class="field full"><label>Lãi mong muốn tính theo</label>
+            <div class="seg" role="group" aria-label="Cách tính lãi">
+              <button type="button" id="p-mode-pct" aria-pressed="true">% trên giá vốn</button>
+              <button type="button" id="p-mode-amt" aria-pressed="false">Số tiền cố định</button>
+            </div></div>
+          <div class="field"><label for="p-profit" id="p-profit-label">Lãi mong muốn</label>
+            <div class="inwrap"><input id="p-profit" type="number" inputmode="decimal" value="40" min="0"><span class="unit" id="p-profit-unit">%</span></div></div>
+          <div class="field"><label for="p-off">Giảm giá hiển thị (sale)</label>
+            <div class="inwrap"><input id="p-off" type="number" inputmode="decimal" value="30" min="0" max="95"><span class="unit">%</span></div></div>
+          <div class="field full"><label>Làm tròn giá đẹp</label>
+            <div class="chips" id="p-round">
+              <button type="button" class="chip" data-round="none" aria-pressed="false">Không làm tròn</button>
+              <button type="button" class="chip" data-round="1000" aria-pressed="true">Tròn nghìn</button>
+              <button type="button" class="chip" data-round="9000" aria-pressed="false">Đuôi 9.000</button>
+              <button type="button" class="chip" data-round="99000" aria-pressed="false">Đuôi 99.000</button>
+            </div>
+            <span class="hint">Phí sàn mỗi ngành hàng mỗi khác — điền đúng mức shop bạn đang bị trừ để số lãi khớp thực tế.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card sticky" aria-live="polite">
+        <div class="bigprice">
+          <div class="cap">GIÁ NIÊM YẾT NÊN ĐẶT</div>
+          <div class="val" id="r-list">—</div>
+          <div class="note" id="r-list-note">—</div>
+        </div>
+        <div class="rows" id="r-rows"></div>
+        <div class="warn" id="r-warn"></div>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" id="r-copy">Sao chép bảng tính</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. CAPTION ============ -->
+  <section class="panel" id="panel-caption" role="tabpanel" aria-labelledby="tab-caption">
+    <div class="grid">
+      <div class="card">
+        <h2>Viết caption bán hàng</h2>
+        <p class="sub">Điền thông tin sản phẩm, chọn giọng văn — nhận 3 mẫu caption kèm hashtag, bấm sao chép rồi dán lên nền tảng.</p>
+        <div class="fields">
+          <div class="field full"><label for="c-name">Tên sản phẩm</label>
+            <input id="c-name" type="text" value="Túi đeo chéo mini da mềm"></div>
+          <div class="field full"><label for="c-points">Điểm nổi bật (mỗi ý một dòng)</label>
+            <textarea id="c-points">Da mềm, nhẹ, đeo cả ngày không mỏi vai
+Đựng vừa điện thoại, ví và son
+Dây đeo chỉnh được độ dài</textarea></div>
+          <div class="field"><label for="c-price">Giá bán</label>
+            <div class="inwrap"><input id="c-price" type="number" inputmode="numeric" value="189000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="c-old">Giá gốc (nếu có)</label>
+            <div class="inwrap"><input id="c-old" type="number" inputmode="numeric" value="269000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field full"><label for="c-offer">Ưu đãi kèm theo</label>
+            <input id="c-offer" type="text" value="Freeship đơn từ 99K, đổi trả trong 7 ngày"></div>
+          <div class="field full"><label>Giọng văn</label>
+            <div class="chips" id="c-tone">
+              <button type="button" class="chip" data-tone="chot" aria-pressed="true">Chốt đơn nhanh</button>
+              <button type="button" class="chip" data-tone="sang" aria-pressed="false">Sang, tinh tế</button>
+              <button type="button" class="chip" data-tone="vui" aria-pressed="false">Vui, gần gũi</button>
+              <button type="button" class="chip" data-tone="ngan" aria-pressed="false">Ngắn gọn</button>
+            </div></div>
+          <div class="field full"><label>Đăng ở đâu</label>
+            <div class="chips" id="c-platform">
+              <button type="button" class="chip" data-platform="tiktok" aria-pressed="true">TikTok</button>
+              <button type="button" class="chip" data-platform="shopee" aria-pressed="false">Shopee</button>
+              <button type="button" class="chip" data-platform="facebook" aria-pressed="false">Facebook</button>
+              <button type="button" class="chip" data-platform="instagram" aria-pressed="false">Instagram</button>
+            </div></div>
+        </div>
+        <div class="btnrow">
+          <button type="button" class="btn accent" id="c-gen">Tạo caption</button>
+          <button type="button" class="btn ghost" id="c-again">Đổi mẫu khác</button>
+        </div>
+      </div>
+      <div class="sticky" id="c-results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. BANNER ============ -->
+  <section class="panel" id="panel-banner" role="tabpanel" aria-labelledby="tab-banner">
+    <div class="grid">
+      <div class="card">
+        <h2>Làm banner sale</h2>
+        <p class="sub">Điền chữ, chọn màu và kích thước — tải ảnh PNG về đăng bài hoặc làm ảnh bìa sản phẩm.</p>
+        <div class="fields">
+          <div class="field"><label for="b-shop">Tên shop</label>
+            <input id="b-shop" type="text" value="SHOP CỦA BẠN"></div>
+          <div class="field"><label for="b-badge">Nhãn giảm giá</label>
+            <input id="b-badge" type="text" value="-50%"></div>
+          <div class="field full"><label for="b-title">Tiêu đề chính</label>
+            <input id="b-title" type="text" value="SALE CUỐI THÁNG"></div>
+          <div class="field full"><label for="b-sub">Dòng phụ</label>
+            <input id="b-sub" type="text" value="Freeship mọi đơn · Số lượng có hạn"></div>
+          <div class="field full"><label for="b-time">Thời gian (tuỳ chọn)</label>
+            <input id="b-time" type="text" value="Chỉ từ 25.12 – 31.12"></div>
+          <div class="field full"><label>Màu banner</label>
+            <div class="swatches" id="b-theme">
+              <button type="button" class="sw" data-theme="0" aria-pressed="true" aria-label="Cam đỏ" style="background:linear-gradient(135deg,#ff5a3c,#ff9a3c)"></button>
+              <button type="button" class="sw" data-theme="1" aria-pressed="false" aria-label="Xanh ngọc" style="background:linear-gradient(135deg,#0c6b58,#17a589)"></button>
+              <button type="button" class="sw" data-theme="2" aria-pressed="false" aria-label="Đen vàng" style="background:linear-gradient(135deg,#171717,#3a2f14)"></button>
+              <button type="button" class="sw" data-theme="3" aria-pressed="false" aria-label="Tím" style="background:linear-gradient(135deg,#5b2ea6,#9b4dca)"></button>
+              <button type="button" class="sw" data-theme="4" aria-pressed="false" aria-label="Hồng" style="background:linear-gradient(135deg,#e84393,#fd79a8)"></button>
+              <button type="button" class="sw" data-theme="5" aria-pressed="false" aria-label="Xanh dương" style="background:linear-gradient(135deg,#1b4f9c,#2e9be6)"></button>
+            </div></div>
+          <div class="field full"><label>Kích thước</label>
+            <div class="chips" id="b-size">
+              <button type="button" class="chip" data-size="square" aria-pressed="true">Vuông 1:1 · bài đăng</button>
+              <button type="button" class="chip" data-size="story" aria-pressed="false">Dọc 9:16 · story/reels</button>
+              <button type="button" class="chip" data-size="wide" aria-pressed="false">Ngang · ảnh bìa</button>
+            </div></div>
+        </div>
+        <div class="btnrow">
+          <button type="button" class="btn accent" id="b-download">Tải ảnh PNG</button>
+        </div>
+      </div>
+      <div class="card sticky">
+        <div class="preview"><canvas id="banner" width="1080" height="1080" aria-label="Xem trước banner"></canvas></div>
+        <p class="hint" style="margin-top:12px;text-align:center" id="b-dim">Ảnh xuất ra: 1080 × 1080 px</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. VOUCHER ============ -->
+  <section class="panel" id="panel-voucher" role="tabpanel" aria-labelledby="tab-voucher">
+    <div class="grid">
+      <div class="card">
+        <h2>Khách trả bao nhiêu sau voucher?</h2>
+        <p class="sub">Tính nhanh tiền khách phải trả khi áp mã giảm giá và mã freeship — tiện báo giá, chốt đơn trong tin nhắn.</p>
+        <div class="fields">
+          <div class="field"><label for="v-total">Tiền hàng</label>
+            <div class="inwrap"><input id="v-total" type="number" inputmode="numeric" value="350000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="v-ship">Phí vận chuyển</label>
+            <div class="inwrap"><input id="v-ship" type="number" inputmode="numeric" value="30000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="v-pct">Mã giảm giá</label>
+            <div class="inwrap"><input id="v-pct" type="number" inputmode="decimal" value="15" min="0" max="100"><span class="unit">%</span></div></div>
+          <div class="field"><label for="v-cap">Giảm tối đa</label>
+            <div class="inwrap"><input id="v-cap" type="number" inputmode="numeric" value="50000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="v-freeship">Mã freeship tối đa</label>
+            <div class="inwrap"><input id="v-freeship" type="number" inputmode="numeric" value="25000" min="0"><span class="unit">₫</span></div></div>
+          <div class="field"><label for="v-min">Đơn tối thiểu để áp mã</label>
+            <div class="inwrap"><input id="v-min" type="number" inputmode="numeric" value="299000" min="0"><span class="unit">₫</span></div></div>
+        </div>
+        <p class="hint" style="margin-top:14px">Để trống hoặc điền 0 ở ô “Giảm tối đa” nếu mã không giới hạn mức giảm.</p>
+      </div>
+      <div class="card sticky" aria-live="polite">
+        <div class="bigprice">
+          <div class="cap">KHÁCH PHẢI TRẢ</div>
+          <div class="val" id="v-pay">—</div>
+          <div class="note" id="v-note">—</div>
+        </div>
+        <div class="rows" id="v-rows"></div>
+        <div class="warn" id="v-warn"></div>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" id="v-copy">Sao chép báo giá gửi khách</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Chạy ngay trên trình duyệt, không cần đăng nhập. Số liệu bạn điền không được gửi đi đâu.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return Math.round(n).toLocaleString("vi-VN") + "₫"; };
+  var num = function(id){ var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+  function copyText(text, okMsg){
+    function done(){ toast(okMsg || "Đã sao chép"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("Không sao chép được, hãy chọn và copy thủ công"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------- tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){
+        var on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        $(t.getAttribute("aria-controls")).classList.toggle("active", on);
+      });
+      if (tab.id === "tab-banner") drawBanner();
+    });
+  });
+
+  /* ---------- chip groups ---------- */
+  function chipGroup(id, attr, onChange){
+    var box = $(id);
+    box.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn) return;
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      onChange(btn.getAttribute(attr));
+    });
+    return function(){
+      var sel = box.querySelector('[aria-pressed="true"]');
+      return sel ? sel.getAttribute(attr) : null;
+    };
+  }
+
+  /* ================= 1. TÍNH GIÁ ================= */
+  var profitMode = "pct";
+  var getRound = chipGroup("p-round", "data-round", calcPrice);
+  $("p-mode-pct").addEventListener("click", function(){ setMode("pct"); });
+  $("p-mode-amt").addEventListener("click", function(){ setMode("amt"); });
+  function setMode(m){
+    profitMode = m;
+    $("p-mode-pct").setAttribute("aria-pressed", m === "pct" ? "true" : "false");
+    $("p-mode-amt").setAttribute("aria-pressed", m === "amt" ? "true" : "false");
+    $("p-profit-label").textContent = m === "pct" ? "Lãi mong muốn (% giá vốn)" : "Lãi mong muốn mỗi sản phẩm";
+    $("p-profit-unit").textContent = m === "pct" ? "%" : "₫";
+    $("p-profit").value = m === "pct" ? 40 : 30000;
+    calcPrice();
+  }
+
+  var lastPriceText = "";
+  function roundNice(price, mode){
+    if (mode === "1000") return Math.ceil(price / 1000) * 1000;
+    if (mode === "9000") return Math.ceil((price - 9000) / 10000) * 10000 + 9000;
+    if (mode === "99000") return Math.ceil((price - 99000) / 100000) * 100000 + 99000;
+    return Math.ceil(price);
+  }
+
+  function calcPrice(){
+    var cost = num("p-cost"), other = num("p-other"), ship = num("p-ship"), voucher = num("p-voucher");
+    var feeRate = num("p-fee") / 100, payRate = num("p-pay") / 100;
+    var off = Math.min(Math.max(num("p-off"), 0), 95) / 100;
+    var profitWant = profitMode === "pct" ? cost * num("p-profit") / 100 : num("p-profit");
+    var fixed = cost + other + ship + voucher;
+    var warn = $("r-warn"); warn.className = "warn"; warn.textContent = "";
+
+    if (feeRate + payRate >= 1){
+      warn.textContent = "Phí sàn + phí thanh toán đang từ 100% trở lên — kiểm tra lại phần trăm phí.";
+      warn.classList.add("show");
+      $("r-list").textContent = "—"; $("r-list-note").textContent = ""; $("r-rows").innerHTML = "";
+      return;
+    }
+    // giá khách trả cho sản phẩm (sau giảm) để đạt lãi mong muốn
+    var sellNeeded = (fixed + profitWant) / (1 - feeRate - payRate);
+    var listNeeded = off > 0 ? sellNeeded / (1 - off) : sellNeeded;
+    var listPrice = roundNice(listNeeded, getRound());
+    var sellPrice = listPrice * (1 - off);
+    var fee = sellPrice * feeRate, pay = sellPrice * payRate;
+    var profit = sellPrice - fee - pay - fixed;
+    var margin = sellPrice > 0 ? profit / sellPrice * 100 : 0;
+
+    $("r-list").textContent = fmt(listPrice);
+    $("r-list-note").textContent = off > 0
+      ? "Giảm " + Math.round(off * 100) + "% còn " + fmt(sellPrice) + " — khách thấy rẻ, shop vẫn đạt lãi mục tiêu."
+      : "Khách trả " + fmt(sellPrice) + " cho sản phẩm này.";
+
+    var rows = [
+      ["Giá khách trả (sau giảm)", fmt(sellPrice), ""],
+      ["Trừ phí sàn " + num("p-fee") + "%", "−" + fmt(fee), ""],
+      ["Trừ phí thanh toán " + num("p-pay") + "%", "−" + fmt(pay), ""],
+      ["Trừ giá vốn", "−" + fmt(cost), ""],
+      ["Trừ đóng gói + chi phí khác", "−" + fmt(other), ""]
+    ];
+    if (ship > 0) rows.push(["Trừ trợ ship", "−" + fmt(ship), ""]);
+    if (voucher > 0) rows.push(["Trừ voucher shop chịu", "−" + fmt(voucher), ""]);
+    rows.push(["Lãi ròng mỗi sản phẩm", fmt(profit), profit >= 0 ? "pos" : "neg"]);
+    rows.push(["Biên lãi trên giá bán", margin.toFixed(1).replace(".", ",") + "%", profit >= 0 ? "pos" : "neg"]);
+
+    $("r-rows").innerHTML = rows.map(function(r, i){
+      var total = i >= rows.length - 2 ? " total" : "";
+      return '<div class="row' + total + '"><span class="k">' + r[0] + '</span><span class="v ' + r[2] + '">' + r[1] + "</span></div>";
+    }).join("");
+
+    if (profit < 0){
+      warn.textContent = "Với các số này shop đang lỗ " + fmt(-profit) + " mỗi sản phẩm. Tăng giá bán, giảm trợ ship/voucher hoặc thương lượng lại giá vốn.";
+      warn.classList.add("show");
+    } else if (margin < 10){
+      warn.textContent = "Biên lãi dưới 10% khá mỏng — một đơn hoàn hàng là ăn hết lãi của nhiều đơn. Cân nhắc nâng giá hoặc giảm chi phí.";
+      warn.classList.add("show");
+    }
+
+    lastPriceText =
+      "Giá niêm yết: " + fmt(listPrice) + (off > 0 ? " (giảm " + Math.round(off*100) + "% còn " + fmt(sellPrice) + ")" : "") + "\n" +
+      "Phí sàn: −" + fmt(fee) + " · Phí thanh toán: −" + fmt(pay) + "\n" +
+      "Giá vốn: −" + fmt(cost) + " · Chi phí khác: −" + fmt(other + ship + voucher) + "\n" +
+      "Lãi ròng: " + fmt(profit) + "/sản phẩm (biên " + margin.toFixed(1).replace(".", ",") + "%)";
+  }
+  ["p-cost","p-other","p-fee","p-pay","p-ship","p-voucher","p-profit","p-off"].forEach(function(id){
+    $(id).addEventListener("input", calcPrice);
+  });
+  $("r-copy").addEventListener("click", function(){ copyText(lastPriceText, "Đã sao chép bảng tính giá"); });
+  calcPrice();
+
+  /* ================= 2. CAPTION ================= */
+  var getTone = chipGroup("c-tone", "data-tone", function(){});
+  var getPlatform = chipGroup("c-platform", "data-platform", function(){});
+  var seed = 0;
+
+  function hashtags(name, platform){
+    var clean = name.toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
+      .replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+    var tags = [];
+    if (clean.length) tags.push("#" + clean.join(""));
+    if (clean.length >= 2) tags.push("#" + clean.slice(0, 2).join(""));
+    var base = {
+      tiktok: ["#tiktokshop", "#xuhuong", "#reviewthat", "#muasamonline"],
+      shopee: ["#shopee", "#sale", "#freeship", "#muasamonline"],
+      facebook: ["#muasamonline", "#sale", "#hangcosan"],
+      instagram: ["#ootd", "#instashop", "#muasamonline"]
+    }[platform] || [];
+    return tags.concat(base).filter(function(t, i, a){ return a.indexOf(t) === i; }).join(" ");
+  }
+
+  function buildCaptions(){
+    var name = $("c-name").value.trim() || "Sản phẩm mới";
+    var points = $("c-points").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+    var price = num("c-price"), old = num("c-old");
+    var offer = $("c-offer").value.trim();
+    var tone = getTone(), platform = getPlatform();
+    var priceLine = price > 0
+      ? (old > price
+          ? "Giá chỉ " + fmt(price) + " (gốc " + fmt(old) + ", giảm " + Math.round((1 - price/old) * 100) + "%)"
+          : "Giá: " + fmt(price))
+      : "";
+    var bullet = points.map(function(p){ return "✓ " + p; }).join("\n");
+    var tags = hashtags(name, platform);
+    var cta = {
+      tiktok: "Bấm giỏ hàng góc trái để đặt nhé!",
+      shopee: "Thêm vào giỏ và áp mã giảm ở bước thanh toán nhé!",
+      facebook: "Nhắn tin cho shop để được tư vấn và đặt hàng nhé!",
+      instagram: "Nhắn tin (DM) cho shop để đặt hàng nhé!"
+    }[platform];
+
+    var T = {
+      chot: [
+        ["Chốt đơn nhanh", "🔥 " + name.toUpperCase() + " — GIÁ ĐANG TỐT NHẤT 🔥\n" + bullet + "\n" + priceLine + (offer ? "\n🎁 " + offer : "") + "\nSố lượng có hạn, hết đợt này về giá cũ.\n👉 " + cta + "\n" + tags],
+        ["Đánh vào nhu cầu", "Ai đang tìm " + name.toLowerCase() + " thì dừng lại 5 giây 👇\n" + bullet + "\n" + priceLine + (offer ? "\n🎁 " + offer : "") + "\n👉 " + cta + "\n" + tags],
+        ["Hỏi đáp", "Vì sao " + name.toLowerCase() + " được khách hỏi nhiều vậy?\n" + bullet + "\n" + priceLine + (offer ? "\n🎁 " + offer : "") + "\n👉 " + cta + "\n" + tags]
+      ],
+      sang: [
+        ["Tinh tế", name + ".\n" + points.join(". ") + ".\n" + priceLine + (offer ? "\n" + offer + "." : "") + "\n" + cta + "\n" + tags],
+        ["Tối giản", "Một lựa chọn gọn gàng cho mỗi ngày: " + name.toLowerCase() + ".\n" + bullet + "\n" + priceLine + "\n" + cta + "\n" + tags],
+        ["Cảm xúc", "Đẹp không cần cố gắng. " + name + " sinh ra cho những ngày bạn muốn mọi thứ thật nhẹ nhàng.\n" + bullet + "\n" + priceLine + (offer ? "\n" + offer + "." : "") + "\n" + cta + "\n" + tags]
+      ],
+      vui: [
+        ["Gần gũi", "Ê, cái " + name.toLowerCase() + " này xinh thiệt sự luôn á 😍\n" + bullet + "\n" + priceLine + (offer ? "\n🎁 " + offer : "") + "\n" + cta + "\n" + tags],
+        ["Hài hước nhẹ", "Ví tiền bảo đừng mua, nhưng " + name.toLowerCase() + " bảo: " + priceLine.toLowerCase() + " thôi mà 🥹\n" + bullet + (offer ? "\n🎁 " + offer : "") + "\n" + cta + "\n" + tags],
+        ["Rủ rê", "Tag đứa bạn đang cần " + name.toLowerCase() + " vào đây nè 👇\n" + bullet + "\n" + priceLine + (offer ? "\n🎁 " + offer : "") + "\n" + cta + "\n" + tags]
+      ],
+      ngan: [
+        ["Một dòng", name + " · " + priceLine + (offer ? " · " + offer : "") + "\n" + cta + "\n" + tags],
+        ["Gạch đầu dòng", name + "\n" + bullet + "\n" + priceLine + "\n" + tags],
+        ["Siêu ngắn", "✨ " + name + " ✨\n" + priceLine + (offer ? "\n🎁 " + offer : "") + "\n" + tags]
+      ]
+    };
+    var list = T[tone].slice();
+    // xoay thứ tự theo seed để "Đổi mẫu khác" cho cảm giác mới
+    for (var i = 0; i < seed % list.length; i++) list.push(list.shift());
+    return list;
+  }
+
+  function renderCaptions(){
+    var list = buildCaptions();
+    $("c-results").innerHTML = list.map(function(item, i){
+      return '<div class="capcard"><div class="tag">Mẫu ' + (i + 1) + " · " + item[0] + "</div>" +
+        "<pre></pre>" +
+        '<button type="button" class="btn ghost" data-copy="' + i + '">Sao chép mẫu này</button></div>';
+    }).join("");
+    var pres = $("c-results").querySelectorAll("pre");
+    list.forEach(function(item, i){ pres[i].textContent = item[1]; });
+    Array.prototype.forEach.call($("c-results").querySelectorAll("[data-copy]"), function(btn){
+      btn.addEventListener("click", function(){
+        copyText(list[parseInt(btn.getAttribute("data-copy"), 10)][1], "Đã sao chép caption");
+      });
+    });
+  }
+  $("c-gen").addEventListener("click", function(){ seed = 0; renderCaptions(); toast("Đã tạo 3 mẫu caption"); });
+  $("c-again").addEventListener("click", function(){ seed++; renderCaptions(); });
+  renderCaptions();
+
+  /* ================= 3. BANNER ================= */
+  var themes = [
+    { a:"#ff5a3c", b:"#ff9a3c", ink:"#ffffff", badge:"#ffffff", badgeInk:"#e63e1f", sub:"rgba(255,255,255,.92)" },
+    { a:"#0a5c4a", b:"#17a589", ink:"#ffffff", badge:"#ffd23c", badgeInk:"#5c4300", sub:"rgba(255,255,255,.92)" },
+    { a:"#141414", b:"#3a2f14", ink:"#f5c542", badge:"#f5c542", badgeInk:"#141414", sub:"rgba(255,255,255,.88)" },
+    { a:"#4a1f8f", b:"#9b4dca", ink:"#ffffff", badge:"#ffd23c", badgeInk:"#4a1f8f", sub:"rgba(255,255,255,.92)" },
+    { a:"#d6336c", b:"#fd79a8", ink:"#ffffff", badge:"#ffffff", badgeInk:"#c2255c", sub:"rgba(255,255,255,.94)" },
+    { a:"#144a8a", b:"#2e9be6", ink:"#ffffff", badge:"#ffd23c", badgeInk:"#144a8a", sub:"rgba(255,255,255,.92)" }
+  ];
+  var sizes = { square:[1080,1080], story:[1080,1920], wide:[1200,628] };
+  var getTheme = chipGroup("b-theme", "data-theme", drawBanner);
+  var getSize = chipGroup("b-size", "data-size", drawBanner);
+
+  function wrapText(ctx, text, maxWidth){
+    var words = text.split(/\s+/).filter(Boolean), lines = [], line = "";
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawBanner(){
+    var canvas = $("banner"), ctx = canvas.getContext("2d");
+    var size = sizes[getSize()] || sizes.square;
+    canvas.width = size[0]; canvas.height = size[1];
+    $("b-dim").textContent = "Ảnh xuất ra: " + size[0] + " × " + size[1] + " px";
+    var W = size[0], H = size[1], th = themes[parseInt(getTheme(), 10) || 0];
+    var u = Math.min(W, H) / 1080; // đơn vị tỉ lệ
+
+    var grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, th.a); grad.addColorStop(1, th.b);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+    // vòng tròn trang trí
+    ctx.save();
+    ctx.globalAlpha = 0.14; ctx.fillStyle = "#ffffff";
+    [[W*0.92, H*0.08, 340*u],[W*0.05, H*0.95, 420*u],[W*0.85, H*0.88, 180*u]].forEach(function(c){
+      ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 0.10;
+    ctx.beginPath(); ctx.arc(W*0.12, H*0.14, 130*u, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    var cx = W / 2, pad = 90 * u, maxW = W - pad * 2;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var font = function(weight, px){ return weight + " " + Math.round(px * u) + 'px "Be Vietnam Pro", sans-serif'; };
+
+    // đo trước để căn giữa khối chữ
+    var shop = $("b-shop").value.trim(), badge = $("b-badge").value.trim();
+    var title = $("b-title").value.trim() || "SALE";
+    var sub = $("b-sub").value.trim(), time = $("b-time").value.trim();
+
+    ctx.font = font(900, 118);
+    var titleLines = wrapText(ctx, title.toUpperCase(), maxW);
+    if (titleLines.length > 3){
+      ctx.font = font(900, 92);
+      titleLines = wrapText(ctx, title.toUpperCase(), maxW);
+    }
+    var titleLH = (titleLines.length > 2 ? 108 : 132) * u;
+    var blockH = (shop ? 70*u : 0) + (badge ? 210*u : 0) + titleLines.length * titleLH
+               + (sub ? 84*u : 0) + (time ? 76*u : 0);
+    var y = (H - blockH) / 2;
+
+    if (shop){
+      ctx.fillStyle = th.sub; ctx.font = font(700, 40);
+      ctx.fillText(shop.toUpperCase().split("").join("  "), cx, y + 30*u);
+      y += 70 * u;
+    }
+    if (badge){
+      var r = 92 * u, by = y + 105 * u;
+      ctx.save();
+      ctx.translate(cx, by); ctx.rotate(-0.10);
+      ctx.fillStyle = th.badge;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
+      ctx.setLineDash([10*u, 8*u]); ctx.lineWidth = 4*u; ctx.strokeStyle = th.badgeInk;
+      ctx.beginPath(); ctx.arc(0, 0, r - 14*u, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = th.badgeInk; ctx.font = font(900, badge.length > 5 ? 46 : badge.length >= 4 ? 58 : 72);
+      ctx.fillText(badge, 0, 4*u);
+      ctx.restore();
+      y += 210 * u;
+    }
+    ctx.fillStyle = th.ink; ctx.font = font(900, titleLines.length > 2 ? 92 : 118);
+    titleLines.forEach(function(line){
+      ctx.fillText(line, cx, y + titleLH / 2);
+      y += titleLH;
+    });
+    if (sub){
+      ctx.fillStyle = th.sub; ctx.font = font(600, 44);
+      var subLines = wrapText(ctx, sub, maxW);
+      subLines.slice(0, 2).forEach(function(line, i){
+        ctx.fillText(line, cx, y + 42*u + i * 56*u);
+      });
+      y += 84 * u;
+    }
+    if (time){
+      ctx.font = font(700, 40);
+      var tw = ctx.measureText(time).width + 64*u, thH = 68*u, ty = y + 38*u;
+      ctx.save();
+      ctx.globalAlpha = 0.22; ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - tw/2, ty - thH/2, tw, thH, thH/2);
+      else ctx.rect(cx - tw/2, ty - thH/2, tw, thH);
+      ctx.fill(); ctx.restore();
+      ctx.fillStyle = th.ink;
+      ctx.fillText(time, cx, ty + 2*u);
+    }
+  }
+  ["b-shop","b-badge","b-title","b-sub","b-time"].forEach(function(id){
+    $(id).addEventListener("input", drawBanner);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBanner);
+  drawBanner();
+
+  $("b-download").addEventListener("click", function(){
+    drawBanner();
+    var canvas = $("banner");
+    function save(blob){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "banner-sale-" + canvas.width + "x" + canvas.height + ".png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      toast("Đã tải banner PNG");
+    }
+    if (canvas.toBlob) canvas.toBlob(save, "image/png");
+    else {
+      var a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "banner-sale.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast("Đã tải banner PNG");
+    }
+  });
+
+  /* ================= 4. VOUCHER ================= */
+  var lastVoucherText = "";
+  function calcVoucher(){
+    var total = num("v-total"), ship = num("v-ship");
+    var pct = Math.min(Math.max(num("v-pct"), 0), 100);
+    var cap = num("v-cap"), freeShip = num("v-freeship"), min = num("v-min");
+    var eligible = total >= min;
+    var discount = eligible ? total * pct / 100 : 0;
+    if (cap > 0) discount = Math.min(discount, cap);
+    var shipOff = eligible ? Math.min(ship, freeShip) : 0;
+    var pay = total - discount + ship - shipOff;
+    var saved = discount + shipOff;
+    var savedPct = (total + ship) > 0 ? saved / (total + ship) * 100 : 0;
+
+    $("v-pay").textContent = fmt(pay);
+    $("v-note").textContent = saved > 0
+      ? "Khách tiết kiệm " + fmt(saved) + " (" + savedPct.toFixed(0) + "% tổng đơn) nhờ mã giảm và freeship."
+      : "Chưa có khoản giảm nào được áp cho đơn này.";
+
+    var rows = [
+      ["Tiền hàng", fmt(total)],
+      ["Phí vận chuyển", "+" + fmt(ship)],
+      ["Mã giảm " + pct + "%" + (cap > 0 ? " (tối đa " + fmt(cap) + ")" : ""), "−" + fmt(discount)],
+      ["Mã freeship", "−" + fmt(shipOff)],
+      ["Khách phải trả", fmt(pay)]
+    ];
+    $("v-rows").innerHTML = rows.map(function(r, i){
+      var totalCls = i === rows.length - 1 ? " total" : "";
+      return '<div class="row' + totalCls + '"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + "</span></div>";
+    }).join("");
+
+    var warn = $("v-warn"); warn.className = "warn"; warn.textContent = "";
+    if (!eligible && min > 0){
+      warn.textContent = "Đơn chưa đủ " + fmt(min) + " để áp mã — khách mua thêm " + fmt(min - total) + " nữa là dùng được cả mã giảm lẫn freeship.";
+      warn.classList.add("show");
+    } else if (eligible && cap > 0 && total * pct / 100 > cap){
+      warn.textContent = "Mã đã chạm mức giảm tối đa " + fmt(cap) + " — mua thêm cũng không giảm thêm ở mã này.";
+      warn.classList.add("show");
+    }
+
+    lastVoucherText =
+      "Báo giá đơn hàng:\n" +
+      "• Tiền hàng: " + fmt(total) + "\n" +
+      "• Phí vận chuyển: " + fmt(ship) + "\n" +
+      "• Giảm giá: −" + fmt(discount) + "\n" +
+      "• Freeship: −" + fmt(shipOff) + "\n" +
+      "Tổng thanh toán: " + fmt(pay) + (saved > 0 ? " (tiết kiệm " + fmt(saved) + ")" : "");
+  }
+  ["v-total","v-ship","v-pct","v-cap","v-freeship","v-min"].forEach(function(id){
+    $(id).addEventListener("input", calcVoucher);
+  });
+  $("v-copy").addEventListener("click", function(){ copyText(lastVoucherText, "Đã sao chép báo giá"); });
+  calcVoucher();
+})();
+</script>
+</body>
+</html>
